@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>頭頸與腦部 3D 解剖圖譜總控台 — 00–08 完整升級統合版</title>
+  <style>
+    :root {
+      --bg-app: #05070b;
+      --bg-sidebar: #0b0f17;
+      --bg-topbar: #0d131f;
+      --bg-card: #121826;
+      --bg-hover: #192235;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-main: #f1f5f9;
+      --text-sub: #94a3b8;
+      --text-muted: #64748b;
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --emerald: #10b981;
+      --violet: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      height: 52px;
+      flex-shrink: 0;
+      background: var(--bg-topbar);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 10px;
+      z-index: 20;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .icon-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .icon-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    .brand-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mnemonic-chip {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+      white-space: nowrap;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .progress-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-sub);
+    }
+
+    .progress-track {
+      width: 72px;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      transition: width 0.25s ease;
+    }
+
+    /* HORIZONTAL TAB STRIP */
+    .tab-strip {
+      flex-shrink: 0;
+      background: #080c13;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+    }
+    .tab-strip::-webkit-scrollbar { height: 5px; }
+    .tab-strip::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+
+    .tab-pill {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .tab-pill:hover {
+      background: var(--bg-hover);
+      color: var(--text-main);
+      border-color: var(--border-strong);
+    }
+    .tab-pill.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--cyan);
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.18);
+    }
+    .tab-pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .tab-pill .done-mark {
+      color: var(--emerald);
+      font-size: 11px;
+    }
+
+    /* WORKSPACE */
+    .workspace {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 276px;
+      flex-shrink: 0;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: width 0.2s ease, opacity 0.2s ease;
+    }
+    .sidebar.collapsed {
+      width: 0;
+      border-right: none;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .sidebar-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 10px 20px;
+    }
+    .sidebar-scroll::-webkit-scrollbar { width: 6px; }
+    .sidebar-scroll::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+
+    .stage-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      padding: 10px 8px 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 9px;
+      margin-bottom: 4px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-item:hover {
+      background: var(--bg-hover);
+      border-color: var(--border);
+    }
+    .nav-item.active {
+      background: rgba(56, 189, 248, 0.13);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+    .nav-item input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--emerald);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .nav-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+    .b-cyan { background: rgba(56, 189, 248, 0.15); color: var(--cyan); }
+    .b-amber { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
+    .b-emerald { background: rgba(16, 185, 129, 0.15); color: var(--emerald); }
+    .b-violet { background: rgba(168, 85, 247, 0.15); color: var(--violet); }
+
+    .nav-text { min-width: 0; flex: 1; }
+    .nav-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nav-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sidebar-footer {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-sub);
+      background: #080c13;
+      line-height: 1.45;
+    }
+
+    /* VIEWER AREA */
+    .viewer-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--bg-app);
+    }
+
+    .viewer-toolbar {
+      height: 38px;
+      flex-shrink: 0;
+      background: #0a0f18;
+      border-bottom: 1px solid var(--border);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .current-file-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .current-file-info code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+      padding: 2px 7px;
+      border-radius: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .viewer-frame-wrap {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    iframe#atlas-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #05070b;
+    }
+
+    @media (max-width: 820px) {
+      .mnemonic-chip, .progress-pill { display: none; }
+      .sidebar { position: absolute; top: 96px; bottom: 0; left: 0; z-index: 30; box-shadow: 8px 0 30px rgba(0,0,0,0.7); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn" id="btn-toggle-sidebar" type="button" title="收合／展開左側目錄">☰ 目錄</button>
+      <div class="brand-title">頭頸與腦部 3D 解剖圖譜總控台（00–08 全升級版）</div>
+      <span class="mnemonic-chip">幹・網・頂・竇，耳・耳・翼・室</span>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn" id="btn-prev" type="button" title="上一站">◀ 上一站</button>
+      <button class="icon-btn" id="btn-next" type="button" title="下一站">下一站 ▶</button>
+      <div class="progress-pill" title="與 00_anatomy_atlas_guide.html 共用本機複習進度">
+        <span id="progress-label">0 / 12 (0%)</span>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HORIZONTAL TAB STRIP -->
+  <nav class="tab-strip" id="tab-strip" aria-label="分頁切換列"></nav>
+
+  <!-- WORKSPACE -->
+  <div class="workspace">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-scroll" id="sidebar-list"></div>
+      <div class="sidebar-footer">
+        ✅ <strong>全部 13 份模組已統一升級：</strong><br/>
+        • 100dvh 上下固定分割＋獨立滾動<br/>
+        • 標準 Three.js r128（零 importmap）<br/>
+        • 獨立眼睛開關＋雙側切換＋02b 內嵌圖卡
+      </div>
+    </aside>
+
+    <main class="viewer-area">
+      <div class="viewer-toolbar">
+        <div class="current-file-info">
+          <strong id="cur-title">00｜總目錄與記憶宮殿</strong>
+          <code id="cur-filename">00_anatomy_atlas_guide.html</code>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button class="icon-btn" id="btn-reload" type="button" style="padding:3px 9px;font-size:11.5px;">↻ 重新載入</button>
+          <a class="icon-btn" id="btn-open-new" href="00_anatomy_atlas_guide.html" target="_blank" rel="noopener" style="padding:3px 9px;font-size:11.5px;">↗ 獨立分頁開啟</a>
+        </div>
+      </div>
+      <div class="viewer-frame-wrap">
+        <iframe id="atlas-frame" src="00_anatomy_atlas_guide.html" title="3D Anatomy Atlas Viewer"></iframe>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const MODULES = [
+        { id: '00', stage: '總控導覽', color: 'cyan', hex: '#38bdf8', countable: false, title: '總目錄與記憶宮殿', file: '00_anatomy_atlas_guide.html', note: 'SVG 記憶宮殿地圖與全口訣' },
+        { id: '01', stage: '第 1 階段｜中樞與總網', color: 'cyan', hex: '#38bdf8', countable: true, title: '腦幹與中腦 3D', file: '01_brainstem_midbrain_3d.html', note: '2-2-4-4 樓層與椎基底動脈' },
+        { id: '02a', stage: '第 1 階段｜中樞與總網', color: 'cyan', hex: '#38bdf8', countable: true, title: '12 對腦神經與借道 3D', file: '02a_cranial_nerves_hitchhiking_3d.html', note: '37 分段＋4 核＋副交感借道' },
+        { id: '02b', stage: '第 1 階段｜中樞與總網', color: 'cyan', hex: '#38bdf8', countable: true, title: '4 層記憶法與宮殿', file: '02b_cranial_nerves_4layer_memory.html', note: '7 大纖維宮殿（已內嵌高畫質圖卡）' },
+        { id: '03a', stage: '第 2 階段｜中顱窩往眼眶', color: 'amber', hex: '#f59e0b', countable: true, title: '動眼神經三角與天幕', file: '03a_oculomotor_triangle_3d.html', note: '海綿竇屋頂入口＋皺襞立體交錯' },
+        { id: '03b', stage: '第 2 階段｜中顱窩往眼眶', color: 'amber', hex: '#f59e0b', countable: true, title: '威利氏環夾擊關係', file: '03b_circle_of_willis_3d.html', note: 'PCA/SCA 夾 CN III 與視交叉' },
+        { id: '04a', stage: '第 2 階段｜中顱窩往眼眶', color: 'amber', hex: '#f59e0b', countable: true, title: '雙側海綿竇內部層次', file: '04a_cavernous_sinus_3d.html', note: '外側壁 3-4-V1-V2 / 腔內 ICA+6' },
+        { id: '04b', stage: '第 2 階段｜中顱窩往眼眶', color: 'amber', hex: '#f59e0b', countable: true, title: '眼眶、總腱環與睫狀節', file: '04b_orbit_ciliary_ganglion_3d.html', note: '★C 睫狀神經節＋環內外分流' },
+        { id: '05a', stage: '第 3 階段｜岩部往骨縫', color: 'emerald', hex: '#10b981', countable: true, title: 'CPA 與內聽道四象限', file: '05a_cpa_iam_3d.html', note: 'Seven-Up / Coke-Down＋Bill\'s bar' },
+        { id: '05b', stage: '第 3 階段｜岩部往骨縫', color: 'emerald', hex: '#10b981', countable: true, title: '中耳鼓室（鼓索vs鼓室）', file: '05b_middle_ear_tympanic_3d.html', note: '45° 扁斜房＋外牆7鼓索/內牆9鼓室' },
+        { id: '06', stage: '第 3 階段｜岩部往骨縫', color: 'emerald', hex: '#10b981', countable: true, title: '雙側耳神經節與顳下窩', file: '06_otic_ganglion_3d.html', note: '★O 耳神經節＋耳顳神經夾 MMA' },
+        { id: '07', stage: '第 3 階段｜岩部往骨縫', color: 'emerald', hex: '#10b981', countable: true, title: '雙側翼腭窩與翼腭節', file: '07_pterygopalatine_fossa_3d.html', note: '★P 翼腭節＋三層骨縫漏斗' },
+        { id: '08', stage: '第 4 階段｜大腦 C 型系統', color: 'violet', hex: '#a855f7', countable: true, title: '腦室系統與邊緣 C 型', file: '08_ventricles_limbic_3d.html', note: '尾狀核＋海馬迴＋穹窿＋虛擬切片' }
+      ];
+
+      const STORAGE_KEY = 'neuro_atlas_00_completed_v1';
+      let completed = new Set();
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        if (Array.isArray(saved)) completed = new Set(saved);
+      } catch (e) {}
+
+      let activeId = '00';
+
+      const tabStrip = document.getElementById('tab-strip');
+      const sidebarList = document.getElementById('sidebar-list');
+      const frame = document.getElementById('atlas-frame');
+      const curTitle = document.getElementById('cur-title');
+      const curFilename = document.getElementById('cur-filename');
+      const btnOpenNew = document.getElementById('btn-open-new');
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(completed)));
+        } catch (e) {}
+        updateProgressUI();
+      }
+
+      function updateProgressUI() {
+        const countables = MODULES.filter(m => m.countable);
+        const done = countables.filter(m => completed.has(m.id)).length;
+        const pct = Math.round((done / countables.length) * 100);
+        document.getElementById('progress-label').textContent = `${done} / ${countables.length} (${pct}%)`;
+        document.getElementById('progress-fill').style.width = `${pct}%`;
+      }
+
+      function renderTabs() {
+        tabStrip.innerHTML = MODULES.map(m => `
+          <button class="tab-pill ${m.id === activeId ? 'active' : ''}" data-tab-id="${m.id}" type="button">
+            <span class="dot" style="background:${m.hex};"></span>
+            <span>${m.id} ${m.title}</span>
+            ${completed.has(m.id) ? '<span class="done-mark">✓</span>' : ''}
+          </button>
+        `).join('');
+
+        tabStrip.querySelectorAll('[data-tab-id]').forEach(btn => {
+          btn.addEventListener('click', () => selectModule(btn.dataset.tabId));
+        });
+
+        const activeTabEl = tabStrip.querySelector('.tab-pill.active');
+        if (activeTabEl) activeTabEl.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+      }
+
+      function renderSidebar() {
+        const stages = [...new Set(MODULES.map(m => m.stage))];
+        let html = '';
+        stages.forEach(st => {
+          html += `<div class="stage-title">${st}</div>`;
+          MODULES.filter(m => m.stage === st).forEach(m => {
+            const isChecked = completed.has(m.id);
+            html += `
+              <div class="nav-item ${m.id === activeId ? 'active' : ''}" data-nav-id="${m.id}">
+                ${m.countable ? `<input type="checkbox" data-check="${m.id}" ${isChecked ? 'checked' : ''} title="標記已完成複習" />` : '<span style="width:15px;text-align:center;color:#38bdf8;">★</span>'}
+                <span class="nav-badge b-${m.color}">${m.id}</span>
+                <div class="nav-text">
+                  <div class="nav-name">${m.title}</div>
+                  <div class="nav-sub">${m.note}</div>
+                </div>
+              </div>
+            `;
+          });
+        });
+        sidebarList.innerHTML = html;
+
+        sidebarList.querySelectorAll('[data-nav-id]').forEach(el => {
+          el.addEventListener('click', (e) => {
+            if (e.target.tagName === 'INPUT') return;
+            selectModule(el.dataset.navId);
+          });
+        });
+
+        sidebarList.querySelectorAll('input[data-check]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const id = cb.dataset.check;
+            if (cb.checked) completed.add(id);
+            else completed.delete(id);
+            saveProgress();
+            renderTabs();
+          });
+        });
+      }
+
+      function selectModule(id) {
+        const mod = MODULES.find(m => m.id === id) || MODULES[0];
+        activeId = mod.id;
+        curTitle.textContent = `${mod.id}｜${mod.title}`;
+        curFilename.textContent = mod.file;
+        btnOpenNew.href = mod.file;
+        frame.src = mod.file;
+        renderTabs();
+        renderSidebar();
+      }
+
+      function stepModule(delta) {
+        const idx = MODULES.findIndex(m => m.id === activeId);
+        const nextIdx = (idx + delta + MODULES.length) % MODULES.length;
+        selectModule(MODULES[nextIdx].id);
+      }
+
+      document.getElementById('btn-toggle-sidebar').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.toggle('collapsed');
+      });
+      document.getElementById('btn-prev').addEventListener('click', () => stepModule(-1));
+      document.getElementById('btn-next').addEventListener('click', () => stepModule(1));
+      document.getElementById('btn-reload').addEventListener('click', () => { frame.src = frame.src; });
+
+      // Listen for localStorage changes from 00_anatomy_atlas_guide.html inside iframe
+      window.addEventListener('storage', (e) => {
+        if (e.key === STORAGE_KEY) {
+          try {
+            const saved = JSON.parse(e.newValue || '[]');
+            completed = new Set(Array.isArray(saved) ? saved : []);
+            updateProgressUI();
+            renderTabs();
+            renderSidebar();
+          } catch (err) {}
+        }
+      });
+
+      updateProgressUI();
+      selectModule('00');
+    })();
+  </script>
+</body>
+</html>
